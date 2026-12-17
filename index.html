@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de Caixa — PRÉVIA do novo layout</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Segoe UI",Arial,sans-serif;background:#f3f5f7;color:#111;overflow:hidden;display:flex}
+button{font-family:inherit;cursor:pointer}
+/* ---------- painel ---------- */
+.painel{flex:1;min-width:0;height:100vh;display:flex;flex-direction:column;padding:12px 22px 10px;gap:10px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topo h1{margin:0;font-size:30px;letter-spacing:-.5px}
+.topo h1 small{font-size:18px;color:#667;font-weight:500;margin-left:8px}
+.topo .dir{display:flex;align-items:center;gap:10px}
+.status{font-size:16px;color:#445;padding:7px 14px;border-radius:20px;background:#e6ebf0}
+.status.ok{background:#dcf3e1;color:#0b5a25}
+.btn-sec{font-size:17px;padding:9px 18px;border-radius:10px;border:2px solid #9aa5b1;background:#fff;color:#223}
+.btn-sec:hover{background:#eef2f6}
+.btn-sec:disabled{opacity:.6;cursor:wait}
+.aviso{border-radius:12px;padding:8px 16px;font-size:17px;display:none;line-height:1.3}
+.aviso.amar{display:block;background:#fff6dc;border:2px solid #f0cf6b;color:#5b4500}
+.aviso.azul{display:block;background:#e7f1ff;border:2px solid #9cc2f2;color:#143a6b}
+.aviso.verm{display:block;background:#fdeaea;border:2px solid #e8a3a3;color:#7a1414}
+.passos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:#fff;border-radius:18px;border:2px solid #d7dde3;padding:12px 22px;box-shadow:0 2px 0 #e3e8ed}
+.num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#1f2933;color:#fff;font-size:19px;font-weight:700;margin-right:10px;vertical-align:middle}
+.card .tit{font-size:24px;font-weight:600;color:#2b3640}
+.card .valor{font-size:60px;font-weight:800;line-height:1.1;margin-top:4px;letter-spacing:-1.5px}
+.card .dica{font-size:17px;color:#5b6773;margin-top:2px}
+#passo2 .valor{color:#0a6b30}
+#passo2{border-color:#8fd3a5;background:#f3fbf5}
+#passo2.espera{background:#f6f7f9;border-color:#dde2e7}
+#passo2.espera .valor{color:#98a2ad}
+.card.espera .valor{color:#98a2ad;font-size:44px;font-weight:700;padding:14px 0 6px}
+.card.espera{background:#f6f7f9;border-color:#dde2e7}
+.conta{flex:1;min-height:0;display:flex;flex-direction:column}
+.conta .linha{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+.conta .rs{font-size:36px;font-weight:700;color:#445}
+.conta input.cont{font-size:46px;font-weight:700;width:270px;padding:6px 14px;border:3px solid #7d8a97;border-radius:14px;text-align:right}
+.conta input.cont:focus{outline:none;border-color:#1b6ef3;box-shadow:0 0 0 4px #cfe0fd}
+.conta input:disabled{background:#eef0f2;border-color:#d0d5da}
+.btn-prin{font-size:28px;font-weight:700;padding:12px 34px;border-radius:14px;border:0;background:#1b6ef3;color:#fff}
+.btn-prin:hover{background:#1559c9}.btn-prin:disabled{background:#b9c2cc;cursor:not-allowed}
+.quem{font-size:16px;padding:8px 10px;border:1px solid #b8c0c8;border-radius:8px;width:190px}
+.conta .ajuda{font-size:17px;color:#5b6773;margin-top:8px}
+.resultado{margin-top:10px;border-radius:18px;padding:10px 22px;display:none;flex:1 1 auto;min-height:0;overflow:hidden;flex-direction:column;justify-content:center}
+.resultado.ok{display:flex;background:#d9f4df;border:3px solid #2eaa57;color:#0b5a25}
+.resultado.falta{display:flex;background:#fde1e1;border:3px solid #e04848;color:#8e1010}
+.resultado.sobra{display:flex;background:#dcebff;border:3px solid #3b86e8;color:#0e3f86}
+.resultado .grande{font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.resultado .peq{font-size:18px;margin-top:2px}
+.resultado ul{margin:4px 0 0;padding-left:22px;font-size:15px}
+.rodape{display:flex;justify-content:space-between;align-items:center}
+.btn-det{font-size:18px;padding:8px 18px;border-radius:10px;border:2px solid #9aa5b1;background:#fff}
+.badge{display:inline-block;background:#e04848;color:#fff;border-radius:12px;padding:1px 9px;font-size:14px;margin-left:8px}
+.rodape small{color:#8a95a1;font-size:13px}
+/* ---------- detalhes ---------- */
+.fundo{position:fixed;inset:0;background:rgba(20,28,36,.45);display:none;align-items:center;justify-content:center;z-index:20}
+.fundo.on{display:flex}
+.det{background:#fff;border-radius:18px;width:min(760px,92%);max-height:92vh;overflow:auto;padding:20px 26px}
+.det h2{margin:0 0 10px;font-size:26px;display:flex;justify-content:space-between;align-items:center}
+.det h3{margin:14px 0 4px;font-size:18px;color:#445}
+.det table{width:100%;border-collapse:collapse;font-size:17px}
+.det td{padding:5px 4px;border-bottom:1px dotted #d4dae0}
+.det td:last-child{text-align:right;font-weight:600}
+.det tr.sn td{background:#fdeaea;color:#8e1010}
+.det .vazio{color:#7a8591;font-style:italic;font-size:16px}
+.det .troco{display:flex;align-items:center;gap:8px;font-size:17px;flex-wrap:wrap}
+.det .troco input{font-size:18px;width:110px;padding:5px 8px;text-align:right;border:1px solid #9aa5b1;border-radius:8px}
+.det .nota{font-size:15px;color:#7a1414;margin-top:6px}
+/* ---------- simulacao ---------- */
+.sim{width:318px;flex:none;height:100vh;overflow:auto;background:#fff8e8;border-left:4px dashed #e59a12;padding:12px 14px;font-size:15px}
+.sim h2{margin:0 0 2px;font-size:19px;color:#a15f00;letter-spacing:.3px}
+.sim .sub{font-size:13px;color:#8a6a2a;margin-bottom:8px}
+.sim button{display:block;width:100%;text-align:left;font-size:14px;padding:6px 10px;margin:4px 0;border-radius:8px;border:1px solid #d9b266;background:#fff;color:#4a3300}
+.sim button:hover{background:#ffeec7}
+.sim button.on{background:#ffe2a0;border-color:#c98a10;font-weight:700}
+.sim button.verde{background:#e2f5e6;border-color:#7fc592}
+.sim button.verm{background:#fdeaea;border-color:#e0a3a3;color:#7a1414}
+.sim .grp{border-top:1px solid #ecd9ae;margin-top:8px;padding-top:6px}
+.sim label{display:block;font-size:13px;color:#6b5320;margin-top:4px}
+.sim .ln{display:flex;gap:6px;align-items:center}
+.sim input[type=text]{width:100%;font-size:15px;padding:6px 8px;border:1px solid #cfb06a;border-radius:6px}
+.sim .ln button{width:auto;margin:0;white-space:nowrap}
+.sim .teste{font-size:13px;background:#fff;border:1px dashed #d9b266;border-radius:8px;padding:6px 8px;margin-top:8px;color:#4a3300}
+.sim .chk{display:flex;gap:6px;align-items:center;font-size:13px;margin:4px 0}
+</style></head><body>
+
+<main class="painel" id="painel">
+  <div class="topo">
+    <h1>Caixa <span id="cx">PRINCIPAL</span><small id="dia"></small></h1>
+    <div class="dir"><span class="status" id="status"></span><button class="btn-sec" id="btnAtu" onclick="atualizar()">↻ Atualizar</button></div>
+  </div>
+  <div class="aviso" id="aviso"></div>
+
+  <div class="passos">
+    <div class="card" id="passo1"><div class="tit"><span class="num">1</span>Deixe na gaveta</div><div class="valor" id="vTroco">R$ 100,00</div><div class="dica">Esse é o troco. Ele não sai da gaveta.</div></div>
+    <div class="card" id="passo2"><div class="tit"><span class="num">2</span>Tire de sangria</div><div class="valor" id="vSang">—</div><div class="dica" id="dSang"></div></div>
+  </div>
+
+  <div class="card conta" id="passo3">
+    <div class="tit"><span class="num">3</span>Quanto você contou?</div>
+    <div class="ajuda" id="ajuda">Conte só o dinheiro que você tirou. Não conte o troco.</div>
+    <div class="linha"><span class="rs">R$</span><input class="cont" id="contado" inputmode="decimal" placeholder="0,00" autocomplete="off">
+      <button class="btn-prin" id="btnConf" onclick="conferir()">Conferir</button>
+      <input class="quem" id="quem" placeholder="Seu nome (opcional)"></div>
+    <div class="resultado" id="res"></div>
+  </div>
+
+  <div class="rodape"><button class="btn-det" onclick="abrirDet(true)">Ver detalhes<span class="badge" id="bdg" style="display:none"></span></button><small>Prévia do novo layout · dados de exemplo</small></div>
+</main>
+
+<div class="fundo" id="fundo" onclick="if(event.target===this)abrirDet(false)"><div class="det">
+  <h2>Detalhes <button class="btn-sec" onclick="abrirDet(false)">Fechar ✕</button></h2>
+  <div id="detCorpo"></div>
+</div></div>
+
+<aside class="sim">
+  <h2>SIMULAÇÃO (só teste)</h2><div class="sub">Isto não existe no painel de verdade. Serve para você testar o layout.</div>
+  <button id="sAguard" onclick="simAguardando()">⏳ Sem leitura ainda (aguardando)</button>
+  <button id="sOntem" onclick="simOntem()">📅 Leitura de ontem</button>
+  <button id="sHoje" onclick="simHoje()" class="verde">✅ Chegou leitura de hoje</button>
+  <div class="grp">
+    <label>Mudar o esperado (R$)</label>
+    <div class="ln"><input type="text" id="sEsp" value="495,40" inputmode="decimal"><button onclick="simEsperado()">Aplicar</button></div>
+    <label>Valor para sangria / suprimento (R$)</label>
+    <input type="text" id="sVal" value="50,00" inputmode="decimal">
+    <div class="chk"><input type="checkbox" id="sSemNota"><label for="sSemNota" style="margin:0">sem anotação no Clever</label></div>
+    <button onclick="simAddSang()">➖ Adicionar sangria</button>
+    <button onclick="simAddSupr()">➕ Adicionar suprimento</button>
+  </div>
+  <div class="grp">
+    <button id="sFechado" onclick="simFechado()">🔒 Caixa fechado no Clever</button>
+    <button id="sErro" onclick="simErro()">⚠ Erro na leitura do Clever</button>
+    <button onclick="simAbertura()">Abertura no Clever ≠ troco</button>
+    <button class="verm" onclick="resetar()">↺ Resetar</button>
+  </div>
+  <div class="teste" id="dicaTeste"></div>
+</aside>
+
+<script>
+/* ===== dinheiro em centavos (evita erro de arredondamento) ===== */
+const c2=v=>Math.round(v*100);
+const brl=c=>(c<0?'-':'')+'R$ '+(Math.abs(c)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=s=>{s=String(s||'').replace(/R\$|\s/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isNaN(v)?NaN:Math.round(v*100)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TOLERANCIA=5; // R$ 0,05 (igual ao original)
+const pad=n=>String(n).padStart(2,'0');
+const dBR=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+const hoje=new Date(), ontem=new Date(hoje.getTime()-86400000);
+const hhmm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+
+/* ===== estado (todo de exemplo) ===== */
+let S;
+function estadoInicial(){return{fonte:'aguardando', // aguardando | ontem | hoje
+  troco:10000, vendas:0, sangrias:[], suprimentos:[], totalClever:null, abertura:10000,
+  lidoEm:null, fechado:false, erroClever:null, contagens:[], atual:null, atualizadoEm:null}}
+S=estadoInicial();
+const temLeitura=()=>S.fonte==='hoje';
+const somaS=()=>S.sangrias.reduce((a,x)=>a+x.v,0), somaSu=()=>S.suprimentos.reduce((a,x)=>a+x.v,0);
+/* REGRAS (iguais ao servidor_caixa.py): */
+const esperado=()=>S.troco+somaSu()+S.vendas-somaS();                    // resumo(): troco + suprimentos + vendas - sangrias
+const sangriaFinal=()=>(S.totalClever!=null?S.totalClever:esperado())-S.troco; // calcSfe(): (total_clever ou esperado) - troco final
+const diferenca=(digitado)=>(digitado+S.troco)-esperado();               // calcular_contagem(modo sem_troco): (digitado + troco) - esperado
+
+/* ===== tela ===== */
+const $=id=>document.getElementById(id);
+function render(){
+  $('dia').textContent=' · '+dBR(hoje);
+  const st=$('status');
+  if(temLeitura()){st.className='status ok';st.textContent='Leitura de hoje recebida às '+S.lidoEm}
+  else{st.className='status';st.textContent='Aguardando leitura de hoje'}
+  // avisos amigaveis
+  const av=$('aviso');av.className='aviso';av.textContent='';
+  if(S.erroClever){av.className='aviso verm';av.textContent='O Clever não conseguiu fazer a leitura ('+S.erroClever+'). Toque em Atualizar daqui a pouco.'}
+  else if(S.fonte==='ontem'){av.className='aviso amar';av.textContent='A leitura que está no Drive é de ontem ('+dBR(ontem)+'). A de hoje ainda não chegou. Toque em Atualizar daqui a pouco.'}
+  else if(S.fonte==='aguardando'){av.className='aviso amar';av.textContent='Ainda não chegou a leitura de hoje. Ela chega uma vez, pouco antes de fechar o caixa.'}
+  else if(S.fechado){av.className='aviso azul';av.textContent='O caixa já foi fechado no Clever. Os valores abaixo são os finais do dia.'}
+  // passos
+  $('vTroco').textContent=brl(S.troco);
+  const p2=$('passo2'), pronto=temLeitura();
+  p2.classList.toggle('espera',!pronto);
+  $('vSang').textContent=pronto?brl(sangriaFinal()):'Aguardando…';
+  $('dSang').textContent=pronto?'Tire essa quantia da gaveta e leve para o cofre.':'Quando a leitura chegar, o valor aparece aqui.';
+  $('contado').disabled=!pronto;$('btnConf').disabled=!pronto;
+  $('ajuda').textContent=pronto?'Conte só o dinheiro que você tirou ('+brl(sangriaFinal())+'). Não conte os '+brl(S.troco)+' do troco.':'Disponível quando chegar a leitura de hoje.';
+  renderRes();
+  // badge sangria sem anotacao
+  const sn=pronto?S.sangrias.filter(x=>!x.obs).length:0;
+  $('bdg').style.display=sn?'inline-block':'none';$('bdg').textContent='⚠ '+sn;
+  renderDica();
+  if($('fundo').classList.contains('on'))renderDet();
+  ['sAguard','sOntem','sHoje'].forEach(i=>$(i).classList.remove('on'));
+  $({aguardando:'sAguard',ontem:'sOntem',hoje:'sHoje'}[S.fonte]).classList.add('on');
+  $('sFechado').classList.toggle('on',S.fechado);$('sErro').classList.toggle('on',!!S.erroClever);
+}
+function dicasDif(d){const h=[];
+  if(d<0){h.push('Confira se alguma sangria saiu da gaveta e não foi lançada no Clever.');h.push('Confira se alguma venda foi lançada como dinheiro mas foi paga em cartão ou Pix.')}
+  if(d>0){h.push('Confira se alguma venda em dinheiro ficou sem lançar.');h.push('Confira se alguma sangria foi lançada no Clever mas o dinheiro ficou na gaveta.')}
+  const sn=S.sangrias.filter(x=>!x.obs).length;
+  if(sn)h[1]=sn+' sangria(s) sem anotação no Clever — veja em “Ver detalhes”.';
+  else if(S.totalClever!=null&&Math.abs(S.totalClever-esperado())>1)h[1]='O total do Clever é diferente da conta do painel — veja em “Ver detalhes”.';
+  return h.slice(0,2)}
+function renderRes(){
+  const r=$('res'),a=S.atual;
+  if(!a||!temLeitura()){r.className='resultado';r.innerHTML='';return}
+  const ok=Math.abs(a.dif)<=TOLERANCIA;
+  if(ok){r.className='resultado ok';r.innerHTML='<div class="grande">✔ Fechou certo!</div><div class="peq">Você contou '+brl(a.dig)+' e era isso mesmo que devia ter.</div>'}
+  else if(a.dif<0){r.className='resultado falta';r.innerHTML='<div class="grande">✖ Faltou '+brl(-a.dif)+'</div><div class="peq">Você contou '+brl(a.dig)+' e o esperado era '+brl(a.sf)+'. Conte de novo com calma.</div><ul>'+dicasDif(a.dif).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
+  else{r.className='resultado sobra';r.innerHTML='<div class="grande">＋ Sobrou '+brl(a.dif)+'</div><div class="peq">Você contou '+brl(a.dig)+' e o esperado era '+brl(a.sf)+'. Conte de novo com calma.</div><ul>'+dicasDif(a.dif).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
+}
+function conferir(){
+  if(!temLeitura())return;
+  const v=num($('contado').value);
+  if(isNaN(v)){$('contado').focus();$('contado').style.borderColor='#e04848';setTimeout(()=>$('contado').style.borderColor='',900);return}
+  const dif=diferenca(v);
+  S.atual={dig:v,dif:dif,sf:sangriaFinal()};
+  S.contagens.push({q:hhmm(),quem:$('quem').value.trim().slice(0,40),dig:v,troco:S.troco,tot:v+S.troco,esp:esperado(),dif:dif});
+  v>=0&&($('contado').value=(v/100).toFixed(2).replace('.',','));
+  render();
+}
+$('contado').addEventListener('keydown',e=>{if(e.key==='Enter')conferir()});
+$('contado').addEventListener('input',()=>{if(S.atual){S.atual=null;renderRes()}});
+function atualizar(){
+  const b=$('btnAtu');b.disabled=true;b.textContent='Atualizando…';
+  setTimeout(()=>{b.disabled=false;b.textContent='↻ Atualizar';S.atualizadoEm=hhmm();$('status').title='Atualizado às '+S.atualizadoEm;
+    const st=$('status');const t=st.textContent;st.textContent='Atualizado às '+S.atualizadoEm;setTimeout(render,1600);},700)}
+
+/* ===== detalhes ===== */
+function abrirDet(on){$('fundo').classList.toggle('on',on);if(on)renderDet()}
+function renderDet(){
+  const p=temLeitura();let h='';
+  h+='<h3>Leitura do Clever</h3><table><tr><td>Hora da leitura</td><td>'+(p?S.lidoEm:'ainda não chegou')+'</td></tr>'
+   +'<tr><td>Dinheiro esperado na gaveta (já com o troco)</td><td>'+(p?brl(esperado()):'—')+'</td></tr>'
+   +'<tr><td>Total do Clever</td><td>'+(p&&S.totalClever!=null?brl(S.totalClever):'—')+'</td></tr>'
+   +'<tr><td>Abertura registrada no Clever</td><td>'+(p?brl(S.abertura):'—')+'</td></tr></table>';
+  if(p&&Math.abs(S.abertura-S.troco)>1)h+='<div class="nota">A abertura no Clever foi '+brl(S.abertura)+', diferente do troco ('+brl(S.troco)+').</div>';
+  if(p&&S.totalClever!=null&&Math.abs(S.totalClever-esperado())>1)h+='<div class="nota">O total do Clever ('+brl(S.totalClever)+') é diferente da conta do painel ('+brl(esperado())+'), conferir.</div>';
+  h+='<h3>Troco que fica na gaveta</h3><div class="troco"><input id="inTroco" inputmode="decimal" value="'+(S.troco/100).toFixed(2).replace('.',',')+'"><button class="btn-sec" onclick="salvarTroco()">Salvar</button><span style="color:#667;font-size:14px">(normalmente R$ 100,00)</span></div>';
+  h+='<h3>Sangrias (cada uma)</h3>'+(p&&S.sangrias.length?'<table>'+S.sangrias.map(s=>'<tr class="'+(s.obs?'':'sn')+'"><td>'+s.hora+' · '+(s.obs?esc(s.obs):'SEM ANOTAÇÃO')+'</td><td>'+brl(s.v)+'</td></tr>').join('')+'</table>':'<div class="vazio">Nenhuma sangria na leitura</div>');
+  h+='<h3>Suprimentos</h3>'+(p&&S.suprimentos.length?'<table>'+S.suprimentos.map(s=>'<tr><td>'+s.hora+' · '+esc(s.obs)+'</td><td>'+brl(s.v)+'</td></tr>').join('')+'</table>':'<div class="vazio">Nenhum suprimento na leitura</div>');
+  h+='<h3>Contagens de hoje</h3>'+(S.contagens.length?'<table>'+S.contagens.slice().reverse().map(c=>'<tr><td>'+c.q+(c.quem?' ('+esc(c.quem)+')':'')+': contou '+brl(c.dig)+' + troco '+brl(c.troco)+' = '+brl(c.tot)+' · esperado '+brl(c.esp)+'</td><td style="color:'+(Math.abs(c.dif)<=TOLERANCIA?'#0b5a25':'#b00')+'">'+brl(c.dif)+'</td></tr>').join('')+'</table>':'<div class="vazio">Nenhuma contagem ainda</div>');
+  $('detCorpo').innerHTML=h;
+}
+function salvarTroco(){const v=num($('inTroco').value);if(isNaN(v)||v<0)return;S.troco=v;S.atual=null;render()}
+
+/* ===== simulacao ===== */
+function leituraHoje(){return{fonte:'hoje',troco:10000,suprimentos:[],totalClever:49540,abertura:10000,
+  sangrias:[{hora:'16:08',v:30000,obs:'Cofre'},{hora:'17:30',v:30000,obs:'Cofre'},{hora:'18:40',v:20000,obs:'Cofre'}],
+  lidoEm:'18:55'}}
+function aplicarBase(o){const c=S.contagens;S=Object.assign(estadoInicial(),o);S.contagens=c}
+function simAguardando(){aplicarBase({});$('contado').value='';render()}
+function simOntem(){aplicarBase({fonte:'ontem'});$('contado').value='';render()}
+function simHoje(){aplicarBase(leituraHoje());
+  // vendas em dinheiro tais que esperado = 495,40: esperado = troco + supr + vendas - sangrias
+  S.vendas=49540-S.troco-0+somaS();S.totalClever=esperado();$('sEsp').value='495,40';$('contado').value='';render();setTimeout(()=>$('contado').focus(),50)}
+function exigeHoje(){if(!temLeitura()){alert('Clique antes em "Chegou leitura de hoje".');return false}return true}
+function simEsperado(){if(!exigeHoje())return;const e=num($('sEsp').value);if(isNaN(e))return;
+  S.vendas=e-S.troco-somaSu()+somaS();S.totalClever=esperado();S.atual=null;render()}
+function simAddSang(){if(!exigeHoje())return;const v=num($('sVal').value);if(isNaN(v)||v<=0)return;
+  S.sangrias.push({hora:hhmm(),v:v,obs:$('sSemNota').checked?'':'Cofre'});S.totalClever=esperado();S.atual=null;$('sEsp').value=(esperado()/100).toFixed(2).replace('.',',');render()}
+function simAddSupr(){if(!exigeHoje())return;const v=num($('sVal').value);if(isNaN(v)||v<=0)return;
+  S.suprimentos.push({hora:hhmm(),v:v,obs:'Troco extra'});S.totalClever=esperado();S.atual=null;$('sEsp').value=(esperado()/100).toFixed(2).replace('.',',');render()}
+function simFechado(){S.fechado=!S.fechado;render()}
+function simErro(){S.erroClever=S.erroClever?null:'falha ao abrir o Clever';render()}
+function simAbertura(){if(!exigeHoje())return;S.abertura=S.abertura===10000?15000:10000;render()}
+function resetar(){S=estadoInicial();$('contado').value='';$('quem').value='';$('sEsp').value='495,40';$('sVal').value='50,00';$('sSemNota').checked=false;render()}
+function renderDica(){const d=$('dicaTeste');
+  if(!temLeitura()){d.innerHTML='Dica: clique em <b>Chegou leitura de hoje</b> para começar.';return}
+  d.innerHTML='Para dar <b>certo</b>, digite <b>'+(sangriaFinal()/100).toFixed(2).replace('.',',')+'</b>.<br>Menos que isso = Faltou. Mais = Sobrou.'}
+render();
+</script></body></html>
